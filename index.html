@@ -113,8 +113,9 @@ img{display:block;max-width:100%}
 .press aside .btn{align-self:flex-start}
 
 /* ABOUT */
-.about{background:var(--ivory);color:var(--night);padding:140px var(--pad);display:block}
-.about-body{display:flex;flex-direction:column;gap:32px;max-width:920px}
+.about{background:var(--ivory);color:var(--night);padding:140px var(--pad);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,480px);gap:clamp(40px,7vw,104px);align-items:center}
+.about-body{display:flex;flex-direction:column;gap:32px}
+.about-img{width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;object-position:40% 40%;border-radius:4px}
 .about .lead{margin:0;font-family:var(--serif);font-style:italic;font-size:clamp(28px,2.8vw,38px);line-height:1.2}
 .about-text p{margin:0 0 1.1em;max-width:64ch;font-size:18px;line-height:1.7;color:#2A2C38}
 .about-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;padding-top:28px;border-top:1px solid rgba(11,16,36,.2)}
@@ -167,6 +168,7 @@ img{display:block;max-width:100%}
 /* TABLET */
 @media (max-width:1100px){
   .press,.about{grid-template-columns:1fr}
+  .about-img{max-width:480px;aspect-ratio:4/5}
   .press aside{border-left:0;padding-left:0;border-top:1px solid rgba(243,238,228,.18);padding-top:32px}
   .gig{grid-template-columns:150px minmax(0,1fr) minmax(0,1fr) 150px;gap:20px}
   .city{font-size:26px}.venue{font-size:24px}
@@ -314,7 +316,8 @@ img{display:block;max-width:100%}
       <div><b>2024</b><span>Pop-Stipendium</span></div>
     </div>
     <a class="btn btn-dark" href="Tembeh_EPK_2026.pdf" target="_blank" rel="noopener">Press kit (PDF)</a>
-  </div></section>
+  </div>
+  <img class="about-img" src="about.jpg" alt="Portrait of Tembeh lit in red at dusk, wearing pearls" width="1067" height="1600" loading="lazy"></section>
 
 <section class="shows" id="shows">
   <div class="shows-head">
@@ -448,7 +451,8 @@ img{display:block;max-width:100%}
   cf.addEventListener('submit',function(e){
     e.preventDefault();
     var el=function(n){return cf.elements.namedItem(n).value;};var b=cf.querySelector('button[type=submit]');b.disabled=true;b.textContent='Sending';note.textContent='';
-    fetch('https://formsubmit.co/ajax/'+MAIL,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
+    var ctl=window.AbortController?new AbortController():null;if(ctl){setTimeout(function(){ctl.abort();},15000);}
+    fetch('https://formsubmit.co/ajax/'+MAIL,{method:'POST',signal:ctl?ctl.signal:undefined,headers:{'Content-Type':'application/json','Accept':'application/json'},
       body:JSON.stringify({name:el('name'),email:el('email'),message:el('message'),_replyto:el('email'),_subject:'Website message from '+el('name'),_template:'table',_honey:el('_honey')})})
     .then(function(r){return r.json();})
     .then(function(d){
