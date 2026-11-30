@@ -446,14 +446,15 @@ img{display:block;max-width:100%}
     document.getElementById('next-where').textContent=wd+' '+d.getDate()+' '+mo+' · '+g.querySelector('.city').textContent+', '+g.querySelector('.venue').textContent.split(' · ')[0];
   } else if(next){ next.style.display='none'; }
 
-  // contact form sends straight to the inbox via FormSubmit
+  // contact form sends straight to the inbox via Web3Forms
   var cf=document.getElementById('contact-form'),note=document.getElementById('contact-note');
   cf.addEventListener('submit',function(e){
     e.preventDefault();
     var el=function(n){return cf.elements.namedItem(n).value;};var b=cf.querySelector('button[type=submit]');b.disabled=true;b.textContent='Sending';note.textContent='';
     var ctl=window.AbortController?new AbortController():null;if(ctl){setTimeout(function(){ctl.abort();},15000);}
-    fetch('https://formsubmit.co/ajax/'+MAIL,{method:'POST',signal:ctl?ctl.signal:undefined,headers:{'Content-Type':'application/json','Accept':'application/json'},
-      body:JSON.stringify({name:el('name'),email:el('email'),message:el('message'),_replyto:el('email'),_subject:'Website message from '+el('name'),_template:'table',_honey:el('_honey')})})
+    if(el('_honey')){cf.reset();b.disabled=false;b.textContent='Send';return;}
+    fetch('https://api.web3forms.com/submit',{method:'POST',signal:ctl?ctl.signal:undefined,headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify({access_key:'7f8d0098-2e9f-4980-8a69-b00f3866c735',name:el('name'),email:el('email'),message:el('message'),subject:'Website message from '+el('name'),from_name:'tembeh.world'})})
     .then(function(r){return r.json();})
     .then(function(d){
       if(d.success==='false'||d.success===false){throw new Error();}
